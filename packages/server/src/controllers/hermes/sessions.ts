@@ -30,6 +30,11 @@ import type { UsageStatsAgentRow, UsageStatsModelRow, UsageStatsDailyRow } from 
 import { deleteWorkspaceRunChangesForSession, getWorkspaceRunChangeFile as getWorkspaceRunChangeFileFromDb, listWorkspaceRunChangesForSession } from '../../db/hermes/workspace-run-changes-store'
 import { getModelContextLength } from '../../services/hermes/model-context'
 import { getActiveProfileDir, getActiveProfileName, getProfileDir, listProfileNamesFromDisk } from '../../services/hermes/hermes-profile'
+import {
+  collectSessionUploadPaths,
+  deleteSessionUploadsIfUnreferenced,
+  scrubSessionLogs,
+} from '../../services/hermes/session-erasure'
 import { isNearestExistingRealPathWithin, isPathWithin, relativePathFromBase } from '../../services/hermes/hermes-path'
 import {
   isWorkspaceListPathAllowed,
@@ -1193,6 +1198,7 @@ export async function remove(ctx: any) {
   const existing = localGetSession(sessionId)
   if (denySessionAccess(ctx, existing)) return
   const hermesProfile = requestedProfile(ctx) || existing?.profile || getActiveProfileName()
+  const uploadPaths = existing ? collectSessionUploadPaths(sessionId, existing.profile || hermesProfile) : []
   const codingAgentSession = isCodingAgentSession(existing)
   if (codingAgentSession) codingAgentRunManager.stop(sessionId, { reportClosed: false })
   const hermes = codingAgentSession
@@ -1204,7 +1210,9 @@ export async function remove(ctx: any) {
     ctx.body = { error: 'Failed to delete session' }
     return
   }
+  if (uploadPaths.length > 0) deleteSessionUploadsIfUnreferenced(sessionId, uploadPaths)
   deleteWorkspaceRunChangesForSession(sessionId)
+  scrubSessionLogs(sessionId, existing?.profile || hermesProfile)
   ctx.body = { ok: true, deleted: Boolean(existing), hermes }
 }
 
@@ -1276,16 +1284,22 @@ export async function batchRemove(ctx: any) {
     }
 
     const shouldDeleteLocal = Boolean(existing && (!targetProfile || existing.profile === targetProfile))
+    const uploadPaths = shouldDeleteLocal
+      ? collectSessionUploadPaths(id, existing!.profile || targetProfile || 'default')
+      : []
     if (shouldDeleteLocal) {
       const ok = localDeleteSession(id)
       if (ok) {
+        if (uploadPaths.length > 0) deleteSessionUploadsIfUnreferenced(id, uploadPaths)
         deleteWorkspaceRunChangesForSession(id)
+        scrubSessionLogs(id, existing?.profile || targetProfile || 'default')
         results.deleted++
       } else {
         results.failed++
         results.errors.push({ id, error: 'Failed to delete session' })
       }
     } else if (hermes.deleted) {
+      scrubSessionLogs(id, targetProfile || 'default')
       results.deleted++
     } else {
       results.failed++

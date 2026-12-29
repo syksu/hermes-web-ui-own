@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-12-29
+
+### 彻底删除
+
+- 删除会话时清理该会话上传文件的引用关系；仅删除未被其他会话引用的上传文件。
+- 从 Hermes Agent 与 Web UI 的应用日志中移除包含该会话 ID 的行。
+- UI 数据库启用 `PRAGMA secure_delete=ON`；删除会话后执行 WAL checkpoint(TRUNCATE) 与 VACUUM，清理 WAL/空闲页残留。
+- 配合 `syksu/hermes-agent-own` `v1.1.0` 清理 Hermes state.db 侧表、verification evidence 与 transcript。
+- 新增 `tests/server/session-erasure.test.ts` 回归测试。
+
 ## 1.0.1 — 2026-12-29
 
 ### 修复

@@ -39,6 +39,7 @@ export function getDb(): DatabaseSync | null {
   if (!_db) {
     mkdirSync(DB_DIR, { recursive: true })
     _db = new DatabaseSync(DB_PATH)
+    _db.exec('PRAGMA secure_delete=ON')
     // Use WAL mode for better concurrency and WSL compatibility
     if (isTest) {
       _db.exec('PRAGMA journal_mode=WAL')

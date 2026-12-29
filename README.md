@@ -54,6 +54,18 @@ bash deploy/build-release.sh 1.0.0
 
 产物在 `release/`：`hermes-web-ui-own-<VERSION>.tgz` 和 `SHA256SUMS-<VERSION>`。
 
+## 彻底删除
+
+从 Web UI 删除会话时会同时清理：
+
+- UI DB 的 sessions / messages / session_usage / 压缩快照 / workspace run changes；
+- Hermes `state.db` 的会话、消息、FTS、用量、委派记录、压缩锁与 transcript；
+- 该会话上传且未被其他会话引用的文件；
+- Hermes Agent 与 Web UI 日志中包含该会话 ID 的行；
+- SQLite 残留：`secure_delete=ON`，删除后执行 checkpoint(TRUNCATE) 与 VACUUM。
+
+历史备份/外部副本不在自动清理范围内；如存在旧 DB 备份，需要单独清除。Hermes 侧清理需配套 `syksu/hermes-agent-own` `v1.1.0`。
+
 ## 许可
 
 沿用上游 **Business Source License 1.1**，完整条款见 [LICENSE](LICENSE)。Additional Use Grant 只允许非商业用途；商业用途（销售、授权、SaaS 托管、嵌入商业产品等）需要向 EKKOLearnAI 取得单独商业授权。Change Date 为 2029-05-10，之后转为 Apache 2.0。修改与归属说明见 [NOTICE](NOTICE) 和 [UPSTREAM.md](UPSTREAM.md)。

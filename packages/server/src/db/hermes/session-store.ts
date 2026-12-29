@@ -420,6 +420,13 @@ export function deleteSession(id: string): boolean {
     db.prepare(`DELETE FROM ${MESSAGES_TABLE} WHERE session_id = ?`).run(id)
     const result = db.prepare(`DELETE FROM ${SESSIONS_TABLE} WHERE id = ?`).run(id)
     db.exec('COMMIT')
+    if (result.changes > 0) {
+      // secure_delete zeros the deleted row slots; checkpoint + VACUUM also
+      // clears old free pages and WAL frames that could retain row content.
+      try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)') } catch {}
+      try { db.exec('VACUUM') } catch {}
+      try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)') } catch {}
+    }
     return result.changes > 0
   } catch (error) {
     db.exec('ROLLBACK')
