@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-29
+
+### 修复
+
+- 删除 Web UI 会话时，在同一事务内一并删除 `session_usage` 中对应的用量记录，修复删除后仍残留孤儿用量并继续计入统计的问题。
+- 新增 `tests/server/session-delete-usage.test.ts` 回归测试，覆盖目标会话记录清理及其他会话记录保留。
+
 ## 1.0.0 — 2026-12-29
 
 首个自维护版本，只维护 **Linux Web** 运行的 Hermes Web UI 0.6.41。
