@@ -52,7 +52,7 @@ systemd 模板见 [`deploy/hermes-web-ui.service`](deploy/hermes-web-ui.service)
 bash deploy/build-release.sh 1.0.0
 ```
 
-产物在 `dist/`：`hermes-web-ui-own-1.0.0.tgz` 和 `SHA256SUMS-1.0.0`。
+产物在 `release/`：`hermes-web-ui-own-<VERSION>.tgz` 和 `SHA256SUMS-<VERSION>`。
 
 ## 许可
 
