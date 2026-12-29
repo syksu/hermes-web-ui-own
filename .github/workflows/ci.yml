@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build smoke
+        run: |
+          test -f dist/client/index.html
+          test -f dist/server/index.js
+          test -f dist/server/agent-bridge/python/hermes_bridge.py
+          node -e "const p=require('./package.json'); console.log('hermes-web-ui', p.version)"
+      - name: Agent bridge test
+        run: npx vitest run tests/server/agent-bridge-reasoning-effort.test.ts

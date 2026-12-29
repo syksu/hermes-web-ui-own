@@ -1,0 +1,28 @@
+[Unit]
+Description=Hermes Web UI 0.6.41 (self-maintained)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=forking
+User=root
+Environment=HOME=/root
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HERMES_HOME=/root/.hermes
+Environment=HERMES_AGENT_ROOT=/usr/local/lib/hermes-agent
+Environment=HERMES_BIN=/usr/local/bin/hermes
+Environment=HERMES_AGENT_BRIDGE_UV=/root/.hermes/bin/uv
+Environment=UV=/root/.hermes/bin/uv
+Environment=HERMES_WEB_UI_HOME=/root/.hermes-web-ui
+Environment=PORT=8648
+Environment=BIND_HOST=127.0.0.1
+Environment=HERMES_WEB_UI_DISABLE_UPDATE_CHECK=1
+PIDFile=/root/.hermes-web-ui/server.pid
+ExecStart=/usr/local/bin/hermes-web-ui start 8648 --no-open
+ExecStop=/usr/local/bin/hermes-web-ui stop
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

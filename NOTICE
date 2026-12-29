@@ -1,0 +1,14 @@
+Hermes Studio / hermes-web-ui
+Licensor: EKKOLearnAI (see LICENSE)
+
+This repository is a modified snapshot of Hermes Web UI 0.6.41 (source commit
+7bcc39b3e4b2 in https://github.com/EKKOLearnAI/ekko-studio), licensed under the
+Business Source License 1.1. See LICENSE for the full license text.
+
+Modifications by syksu (2026-12-29):
+
+- Removed desktop, website, ESP32-C3 firmware, desktop tests, Docker files, and
+  the corresponding build/development scripts.
+- Continued to preserve the BSL-1.1 license and upstream attribution.
+- Added self-maintained repository documentation, CI, release script, and
+  systemd service template.
