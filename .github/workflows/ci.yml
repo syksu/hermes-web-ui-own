@@ -25,5 +25,5 @@ jobs:
           test -f dist/server/index.js
           test -f dist/server/agent-bridge/python/hermes_bridge.py
           node -e "const p=require('./package.json'); console.log('hermes-web-ui', p.version)"
-      - name: Agent bridge test
-        run: npx vitest run tests/server/agent-bridge-reasoning-effort.test.ts
+      - name: Server tests
+        run: npx vitest run tests/server/agent-bridge-reasoning-effort.test.ts tests/server/session-delete-usage.test.ts
